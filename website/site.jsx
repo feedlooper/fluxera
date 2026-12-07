@@ -76,6 +76,7 @@ function Enquiry() {
           <Field label="Company or strata" name="company" autoComplete="organization" maxLength="160"/>
           <Field label="Email" name="email" type="email" autoComplete="email" maxLength="254" required/>
           <Field label="Phone" name="phone" type="tel" autoComplete="tel" maxLength="32"/>
+          <Field label="Service of interest" name="service-interest" options={['Fluxera EV','Fluxera Capacity','Fluxera Optimize','Not sure yet']}/>
           <Field label="Property type" name="property-type" options={['Strata or condo','Rental apartment','Office or workplace','Retail or hospitality','Fleet or depot','Development','Other']}/>
           <Field label="Property location" name="property-location" placeholder="City or neighbourhood" maxLength="160"/>
           <Field label="Number of parking spaces" name="parking-spaces" type="number" min="1" step="1"/>
@@ -100,19 +101,27 @@ function ContactSection({ page=false }) {
 }
 function Home() {
   return <>
-    <section className="hero">
-      <img className="hero-image" src="/assets/hero.webp" srcSet="/assets/hero-small.webp 768w, /assets/hero.webp 1536w" sizes="100vw" width="1536" height="1024" alt="" fetchPriority="high"/>
-      <div className="shell hero-content"><Eyebrow>Metro Vancouver · British Columbia</Eyebrow><h1>Electrification.<br/><em>Simplified.</em></h1>
-        <p className="hero-description">From EV charging to smarter building energy systems, Fluxera helps property owners navigate the transition to an electrified future.</p>
-        <div className="actions"><Button>Discuss Your Project</Button><Button variant="outline" href="#solutions">Explore Our Solutions</Button></div>
+    <section className="hero"><div className="shell hero-layout">
+      <div className="hero-content"><Eyebrow>Building electrification · Metro Vancouver</Eyebrow><h1>Electrification.<br/><em>Simplified.</em></h1>
+        <p className="hero-description">Turnkey EV charging for strata, commercial properties and fleets. We coordinate everything from the first site review to equipment, installation and handover.</p>
+        <div className="actions"><Button>Discuss Your Project</Button><Button variant="link" href="#solutions">Explore Our Solutions</Button></div>
       </div>
-    </section>
-    <div className="trust"><div className="shell trust-grid">{[['plug','Turnkey EV charging'],['plan','Engineering-led coordination'],['pin','Metro Vancouver & Lower Mainland']].map(([icon,label]) => <span key={label}><Icon name={icon} size={21}/>{label}</span>)}</div></div>
-    <section className="section" id="solutions"><div className="shell">
-      <SectionTitle tag="Our solutions" title="EV charging, from plan to plug.">One team to coordinate decisions, equipment and installation for your property.</SectionTitle>
-      <div className="solution-grid">
-        <article className="solution primary-solution"><img src="/assets/charging.webp" width="990" height="742" alt="" loading="lazy"/><div><span className="icon-tile"><Icon name="plug"/></span><h3>EV Charging Infrastructure</h3><p>Feasibility, EV-ready planning, charger procurement and installation coordination for strata, commercial and fleet properties.</p><Button variant="link" href="/ev-charging/">Explore EV Charging</Button></div></article>
-        <article className="solution secondary-solution"><img src="/assets/building.webp" width="1000" height="667" alt="" loading="lazy"/><div><span className="icon-tile"><Icon name="building"/></span><h3>Building Electrification</h3><p>Explore capacity, monitoring and building energy upgrades through project-specific consultation.</p><Button variant="link" href="/building-electrification/">Explore Electrification</Button></div></article>
+      <figure className="hero-visual">
+        <img className="hero-image" src="/assets/hero.webp" srcSet="/assets/hero-small.webp 768w, /assets/hero.webp 1536w" sizes="(max-width: 700px) 92vw, (max-width: 1350px) 48vw, 680px" width="1536" height="1024" alt="" fetchPriority="high"/>
+        <figcaption><span>Commercial & multifamily charging</span><span>Illustration</span></figcaption>
+      </figure>
+    </div></section>
+    <section className="section services" id="solutions"><div className="shell">
+      <SectionTitle tag="Our solutions" title="Start with what your building needs."/>
+      <div className="offer-grid">
+        <article className="offer offer-primary"><div>
+          <Eyebrow>Turnkey project delivery</Eyebrow><h3>Fluxera EV</h3><p>Get charging off the agenda and into the ground. We coordinate feasibility, charger selection, licensed installers, incentives and ongoing support.</p>
+          <Button href="/ev-charging/" variant="outline">Explore EV Charging</Button>
+        </div><img src="/assets/charging.webp" width="990" height="742" alt="" loading="lazy"/></article>
+        <div className="offer-secondary">
+          <article className="offer offer-line"><Eyebrow>Electrical capacity planning</Eyebrow><h3>Fluxera Capacity</h3><p>Before adding chargers, heat pumps or equipment, find out what your electrical service can support and when an upgrade is needed.</p><Button variant="link" href="/building-electrification/#capacity">Explore Capacity</Button></article>
+          <article className="offer offer-line"><Eyebrow>Building energy performance</Eyebrow><h3>Fluxera Optimize</h3><p>Explore what’s driving peak demand and where monitoring or changes to how you run equipment could help.</p><Button variant="link" href="/building-electrification/#optimize">Explore Optimize</Button></article>
+        </div>
       </div>
     </div></section>
     <section className="section soft"><div className="shell"><SectionTitle tag="Who we serve" title="Charging that fits your property.">For strata councils, property managers, owners and operators across Metro Vancouver and the Lower Mainland.</SectionTitle><Tiles data={sectors}/></div></section>
@@ -132,7 +141,7 @@ function CtaBand({ title='Ready to talk through your project?', children='Tell u
   return <section className="section cta-band"><div className="shell"><div><h2>{title}</h2><p>{children}</p></div><Button>Request a Free Initial Consultation</Button></div></section>;
 }
 function EV() {
-  return <><PageHero tag="EV Charging Infrastructure" title="Turnkey EV charging for your property." image="charging.webp" cta="Request a Free Initial Consultation">Coordinate EV charging installation in Vancouver and the Lower Mainland, from the first feasibility discussion through equipment procurement, installation and ongoing support.</PageHero>
+  return <><PageHero tag="Fluxera EV" title="Turnkey EV charging for your property." image="charging.webp" cta="Request a Free Initial Consultation">Coordinate EV charging installation in Vancouver and the Lower Mainland, from the first feasibility discussion through equipment procurement, installation and ongoing support.</PageHero>
     <section className="section"><div className="shell"><SectionTitle tag="Property types" title="Plan around the people who plug in.">We help you match the infrastructure and operating model to how your parking is used.</SectionTitle><Tiles data={sectors}/></div></section>
     <section className="section soft"><div className="shell"><SectionTitle tag="What we coordinate" title="A plan you can budget and build.">Each scope is tailored to your site, approvals and expected demand.</SectionTitle><Tiles data={[
       ['discover','Feasibility and EV-ready planning','Identify charging needs, site constraints and approval steps. Coordinate EV-ready planning and electrical capacity assessments through qualified professionals.'],
@@ -146,9 +155,10 @@ function EV() {
   </>;
 }
 function Building() {
-  return <><PageHero tag="Building Electrification" title="Plan for a cleaner, more efficient building." image="building.webp" cta="Discuss Your Building">Start with the decisions that affect what your building can support today and how upgrades can be sequenced over time.</PageHero>
-    <section className="section"><div className="shell split"><SectionTitle tag="Available today" title="EV charging is our primary offering.">We coordinate feasibility, equipment and installation for EV charging projects across Metro Vancouver.</SectionTitle><div className="feature-box"><span className="icon-tile"><Icon name="plug"/></span><h3>Start with EV charging</h3><p>A well-scoped EV project can help your team understand electrical capacity, load management options and the approvals required for future upgrades.</p><Button href="/ev-charging/" variant="link">Explore EV Charging</Button></div></div></section>
-    <section className="section soft"><div className="shell"><SectionTitle tag="Emerging capabilities" title="Explore what comes next.">These options are available for project-specific consultation. We discuss your objectives and determine which studies, suppliers and authorized professionals would be needed before any delivery scope is agreed.</SectionTitle><Tiles data={capabilities}/></div></section>
+  return <><PageHero tag="Building Electrification" title="Plan around the power you have." image="building.webp" cta="Discuss Your Building">Fluxera Capacity and Fluxera Optimize are available for project-specific consultation. We can help you identify which questions to answer first and what qualified technical support your project would need.</PageHero>
+    <section className="section" id="capacity"><div className="shell split"><SectionTitle tag="Fluxera Capacity" title="Will your electrical service support the next upgrade?">For property teams planning new loads such as chargers, heat pumps or equipment.</SectionTitle><div className="feature-box"><h3>What we can help you scope</h3><p>Identify the equipment you want to add, the information needed for a capacity assessment and the decisions that depend on it. Compare load management, phasing or a service upgrade with qualified professionals.</p><Button href={consultation} variant="link">Discuss Electrical Capacity</Button></div></div></section>
+    <section className="section soft" id="optimize"><div className="shell split"><SectionTitle tag="Fluxera Optimize" title="Find out what’s driving your peaks.">For property teams that want to understand energy use and operating costs before investing in equipment or controls.</SectionTitle><div className="feature-box"><h3>What we can help you scope</h3><p>Explore utility data, monitoring needs and where scheduling or controls may help manage coincident loads. We’ll discuss what you can learn from existing information and where dedicated monitoring or an authorized professional would be useful.</p><Button href={consultation} variant="link">Discuss Energy Performance</Button></div></div></section>
+    <section className="section"><div className="shell"><SectionTitle tag="Future projects" title="Plan upgrades in the right order.">These emerging options can inform a building roadmap. We discuss studies, vendors and qualified professionals before agreeing on a delivery scope.</SectionTitle><Tiles data={capabilities.filter(([icon]) => ['support','plug','bolt','work'].includes(icon))}/></div></section>
     <CtaBand title="What does your building need next?"/>
   </>;
 }

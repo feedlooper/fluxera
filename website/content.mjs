@@ -1,8 +1,9 @@
 export const domain = 'https://fluxeraenergy.ca';
 export const consultation = '/contact/#enquiry';
 export const nav = [
-  ['EV Charging', '/ev-charging/'],
-  ['Building Electrification', '/building-electrification/'],
+  ['EV', '/ev-charging/'],
+  ['Capacity', '/building-electrification/#capacity'],
+  ['Optimize', '/building-electrification/#optimize'],
   ['About', '/about/'],
   ['Contact', '/contact/'],
 ];
