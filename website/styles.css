@@ -54,7 +54,6 @@ svg { flex: none; }
 .button-link { color: var(--link); padding: .5rem 0; border-radius: 0; min-height: 44px; }
 .button-link:hover { text-decoration: underline; }
 .hero .button-link { color: var(--on-dark); }
-.button:disabled, fieldset:disabled .button { opacity: .6; cursor: not-allowed; }
 
 .hero { background: var(--dark); color: #fff; }
 .hero-layout { display: grid; grid-template-columns: minmax(0, 1.03fr) minmax(0, 1fr); gap: clamp(18px, 3.7vw, 54px); align-items: center; min-height: 610px; padding-block: clamp(36px, 5vw, 68px); }
@@ -123,19 +122,9 @@ summary::-webkit-details-marker { display: none; }
 .contact-note svg { color: var(--link); }
 .form-panel { padding: clamp(20px, 4vw, 41px); background: #fff; border: 1px solid var(--line); border-radius: 0; }
 .form-panel h2 { font-size: clamp(1.45rem, 2.5vw, 2rem); }
-.form-panel > p { margin-top: 8px; font-size: .93rem; }
-.form-panel fieldset { border: 0; padding: 0; margin: 20px 0 0; min-width: 0; }
-.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
-.field { display: flex; flex-direction: column; gap: 5px; font-size: .84rem; font-weight: 690; min-width: 0; }
-.field.wide { grid-column: 1 / -1; }
-.field input, .field select, .field textarea { width: 100%; min-width: 0; min-height: 44px; border: 1px solid #a6b5b0; border-radius: 2px; padding: 8px 9px; background: #fff; font-size: 1rem; font-weight: 450; }
-.field textarea { resize: vertical; }
-.required { color: var(--link); }
+.form-panel > p { margin-top: 14px; font-size: .93rem; }
 .form-small { font-size: .81rem; margin: 14px 0; }
 .form-small a, .legal a { color: var(--link); text-decoration: underline; }
-.form-error, .form-notice { color: #7f261e; background: #fff0ec; border-radius: 2px; padding: 10px; margin-top: 12px; font-size: .9rem; }
-.confirmation { padding: 20px 0; }
-.confirmation h3 { margin: 12px 0 7px; }
 .cta-band { background: #e3f3e9; }
 .cta-band .shell { display: flex; justify-content: space-between; align-items: center; gap: 26px; }
 .cta-band h2 { font-size: clamp(1.8rem, 3.4vw, 2.8rem); }
@@ -187,10 +176,10 @@ summary::-webkit-details-marker { display: none; }
 @media (max-width: 370px) {
   .shell { width: calc(100% - 32px); }
   .hero h1 { font-size: 2.6rem; }
-  .form-grid { grid-template-columns: 1fr; }
   .footer-bottom { flex-wrap: wrap; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
 }
 .footer .brand img { filter: brightness(0) invert(1); }
+

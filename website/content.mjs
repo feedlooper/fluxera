@@ -13,8 +13,8 @@ export const pages = [
   { id:'building', path:'/building-electrification/', title:'Building Electrification in BC | Fluxera Energy', description:'Explore building electrification pathways in BC, from electrical capacity and energy monitoring to heat pumps and battery storage.' },
   { id:'about', path:'/about/', title:'About Fluxera Energy | Vancouver, BC', description:'Meet Fluxera Energy, a Vancouver electrification company founded by a Professional Engineer with a background in infrastructure project delivery.' },
   { id:'contact', path:'/contact/', title:'Discuss Your Project | Fluxera Energy', description:'Request a free initial EV charging consultation for your strata, commercial property or fleet in Metro Vancouver and the Lower Mainland.' },
-  { id:'privacy', path:'/privacy/', title:'Privacy Policy | Fluxera Energy', description:'Learn how Fluxera Energy handles information submitted through its website and how to make a privacy request.' },
-  { id:'missing', path:'/404.html', file:'/404.html', noindex:true, title:'Page Not Found | Fluxera Energy', description:'Find Fluxera Energy’s EV charging solutions and project enquiry form.' },
+  { id:'privacy', path:'/privacy/', title:'Privacy Policy | Fluxera Energy', description:'Learn how Fluxera Energy handles project enquiries and personal information and how to make a privacy request.' },
+  { id:'missing', path:'/404.html', file:'/404.html', noindex:true, title:'Page Not Found | Fluxera Energy', description:'Find Fluxera Energy’s EV charging solutions and project contact details.' },
 ];
 export const sectors = [
   ['building', 'Strata & multifamily', 'Plan charging for residents and future demand, with a phased approach your strata council or ownership group can evaluate.'],

@@ -1,10 +1,8 @@
 import { domain, pages, nav, consultation, sectors, steps, faqs, capabilities } from './content.mjs';
 export { domain, pages };
 
-const formId = process.env.FORMSPREE_FORM_ID ?? '';
-const previewEndpoint = process.env.FLUXERA_LOCAL_FORM_TEST === '1' ? '/__test-enquiry' : '';
-if (formId && !/^[a-z0-9]+$/i.test(formId)) throw new Error('FORMSPREE_FORM_ID must be a form ID.');
-const formTarget = previewEndpoint || (formId ? 'https://formspree.io/f/' + formId : '');
+const enquiryEmail = 'hello@fluxera.energy';
+const enquiryLink = 'mailto:' + enquiryEmail + '?subject=Fluxera%20project%20enquiry';
 
 const symbols = {
   arrow: 'M4 12h15m-6-6 6 6-6 6', external:'M6 18 18 6M8 6h10v10',
@@ -60,38 +58,14 @@ function FAQs() {
     <div>{faqs.map(([question, answer]) => <details key={question}><summary>{question}<Icon name="plus" size={19}/></summary><p>{answer}</p></details>)}</div>
   </div></section>;
 }
-function Field({ label, name, options, wide, ...attrs }) {
-  return <label className={wide ? 'field wide' : 'field'}><span>{label}{attrs.required && <span className="required"> *</span>}</span>
-    {options ? <select name={name} defaultValue=""><option value="">Select an option</option>{options.map(option => <option key={option}>{option}</option>)}</select> :
-     name === 'requirements' ? <textarea name={name} rows="4" maxLength="2500" placeholder="Tell us what you’re planning or what you’d like help with."/> :
-     <input name={name} {...attrs}/>}</label>;
-}
 function Enquiry() {
-  return <div className="form-panel"><h2>Tell us about your project</h2><p>Only your name and email are required.</p>
-    {!formTarget && <p className="form-notice">Online enquiries are currently unavailable.</p>}
-    <form method="post" action={formTarget || undefined} data-enquiry="" aria-label="Project enquiry">
-      <fieldset disabled={!formTarget}>
-        <div className="form-grid">
-          <Field label="Name" name="name" autoComplete="name" maxLength="120" required/>
-          <Field label="Company or strata" name="company" autoComplete="organization" maxLength="160"/>
-          <Field label="Email" name="email" type="email" autoComplete="email" maxLength="254" required/>
-          <Field label="Phone" name="phone" type="tel" autoComplete="tel" maxLength="32"/>
-          <Field label="Service of interest" name="service-interest" options={['Fluxera EV','Fluxera Capacity','Fluxera Optimize','Not sure yet']}/>
-          <Field label="Property type" name="property-type" options={['Strata or condo','Rental apartment','Office or workplace','Retail or hospitality','Fleet or depot','Development','Other']}/>
-          <Field label="Property location" name="property-location" placeholder="City or neighbourhood" maxLength="160"/>
-          <Field label="Number of parking spaces" name="parking-spaces" type="number" min="1" step="1"/>
-          <Field label="Anticipated timeline" name="timeline" options={['As soon as possible','Within 3 months','3 to 6 months','6 to 12 months','More than 12 months','Exploring options']}/>
-          <Field label="Project requirements" name="requirements" wide/>
-        </div>
-        <div hidden><label>Leave this field empty<input name="_gotcha" tabIndex="-1" autoComplete="off"/></label></div>
-        <p className="form-small">We use your details to respond to your enquiry and discuss your project. Use this form to contact Fluxera’s privacy lead. See our <a href="/privacy/">Privacy Policy</a>.</p>
-        <button className="button button-primary" type="submit"><span>Send Project Enquiry</span><Icon name="arrow" size={17}/></button>
-        <p role="alert" className="form-error" hidden>We couldn’t send your enquiry. Your details are still here. Please try again.</p>
-      </fieldset>
-    </form>
-    <div data-confirmation="" className="confirmation" tabIndex="-1" hidden><span className="icon-tile"><Icon name="check"/></span><h3>Enquiry received.</h3><p>Thank you. Fluxera will follow up using the email address you provided.</p></div>
+  return <div className="form-panel"><h2>Tell us about your project</h2>
+    <p>Include your property location, the service you’re interested in and your timeline. For EV charging, let us know roughly how many parking spaces you want to serve.</p>
+    <p><Button href={enquiryLink}>Email Fluxera</Button></p>
+    <p className="form-small"><a href={enquiryLink}>{enquiryEmail}</a> · <a href="/privacy/">Privacy Policy</a></p>
   </div>;
 }
+
 function ContactSection({ page=false }) {
   const Heading = page ? 'h1' : 'h2';
   return <section id="enquiry" className="section contact-band"><div className="shell split contact-layout"><div className="contact-intro"><Eyebrow>Project enquiries</Eyebrow><Heading>Discuss your project.</Heading><p>Whether you’re responding to your first resident request or planning a larger rollout, tell us where you are today. We’ll talk through your options and the next step.</p>
@@ -170,10 +144,10 @@ function About() {
 }
 function Privacy() {
   return <section className="section"><article className="shell legal"><Eyebrow>Fluxera Energy</Eyebrow><h1>Privacy Policy</h1>
-    <h2>What we collect and why</h2><p>When you submit an enquiry, Fluxera Energy collects the name, email address and any optional contact or project information you choose to provide. We use it to respond, assess the project fit, coordinate next steps you ask us to take and keep a record of our communications. Please avoid including sensitive personal details in the form.</p>
-    <h2>Service providers and project partners</h2><p>Our web host and form provider help operate the site and process enquiries. Hosting and form infrastructure may process data outside Canada, where local laws may apply. We share project information with equipment suppliers or technical and installation professionals as needed to follow up on your request and seek consent where required. We may also disclose information where required or permitted by law.</p>
+    <h2>What we collect and why</h2><p>When you email us, Fluxera Energy receives your email address and any contact or project information you choose to share. We use it to respond, assess the project fit, coordinate next steps you ask us to take and keep a record of our communications. Please avoid including sensitive personal details in your email.</p>
+    <h2>Service providers and project partners</h2><p>Our web host and email provider help operate the site and process emails. These services may process data outside Canada, where local laws may apply. We share project information with equipment suppliers or technical and installation professionals as needed to follow up on your request and seek consent where required. We may also disclose information where required or permitted by law.</p>
     <h2>Retention and safeguards</h2><p>We limit access to people who need the information and use safeguards appropriate to its sensitivity. We retain enquiry information as long as needed for the stated purposes, to resolve issues or to meet legal obligations, and then securely delete or anonymize it.</p>
-    <h2>Access, correction and privacy questions</h2><p>To reach Fluxera’s privacy lead, request access or a correction, withdraw consent subject to applicable limits, or raise a privacy concern, use our <a href={consultation}>contact form</a> and indicate that your message is a privacy request. We may need to verify your identity. You can also contact the <a href="https://www.oipc.bc.ca/">Office of the Information and Privacy Commissioner for British Columbia</a>.</p>
+    <h2>Access, correction and privacy questions</h2><p>To reach Fluxera’s privacy lead, request access or a correction, withdraw consent subject to applicable limits, or raise a privacy concern, email <a href={'mailto:' + enquiryEmail}>{enquiryEmail}</a> and indicate that your message is a privacy request. We may need to verify your identity. You can also contact the <a href="https://www.oipc.bc.ca/">Office of the Information and Privacy Commissioner for British Columbia</a>.</p>
   </article></section>;
 }
 
