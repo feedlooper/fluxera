@@ -1,7 +1,7 @@
 import { domain, pages, nav, consultation, sectors, steps, faqs, capabilities } from './content.mjs';
 export { domain, pages };
 
-const enquiryEmail = 'hello@fluxera.energy';
+const enquiryEmail = 'hello@fluxeraenergy.ca';
 const enquiryLink = 'mailto:' + enquiryEmail + '?subject=Fluxera%20project%20enquiry';
 
 const symbols = {
