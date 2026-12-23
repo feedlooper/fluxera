@@ -19,18 +19,24 @@ if (form) initQuote(form);
 function initQuote(form) {
   const fields = form.elements;
   const endpoint = form.dataset.endpoint;
-  const submit = form.querySelector('button');
+  const preview = form.dataset.preview === 'local';
+  const submit = form.querySelector('button[type="submit"]');
   const status = document.getElementById('status');
-  const tbd = document.getElementById('tbd');
+  const removeFile = document.getElementById('remove-file');
   const draft = document.getElementById('draft');
+  let awaitingVerification = false;
   const report = (message,error=false) => {
+    awaitingVerification = false;
     status.textContent = message;
     status.dataset.error = error;
     if (message) status.focus();
   };
   function sync() {
-    fields.needed.disabled = tbd.checked;
-    fields.needed.required = !tbd.checked;
+    if (fields.spec) {
+      const file = fields.spec.files[0];
+      document.getElementById('file-name').textContent = file?.name || 'Choose a PDF';
+      removeFile.hidden = !file;
+    }
     const transformer = fields.equipment.value === 'Transformer';
     const transformerFields = ['transformerType','phase','kva','primary','secondary'];
     for (const key of [...transformerFields,'voltage','current']) {
@@ -39,8 +45,14 @@ function initQuote(form) {
       fields[key].parentElement.hidden = hidden;
     }
     draft.hidden = true;
+    document.getElementById('copy').value = '';
     report('');
   }
+  removeFile?.addEventListener('click',()=>{
+    fields.spec.value = '';
+    sync();
+    fields.spec.focus();
+  });
   for (const link of document.querySelectorAll('[data-type], .hero .actions a:first-child')) {
     link.addEventListener('click', () => {
       if (!link.dataset.type) return;
@@ -52,7 +64,8 @@ function initQuote(form) {
   window.addEventListener('pageshow',sync);
   form.addEventListener('submit',async event => {
     event.preventDefault();
-    if (submit.disabled || fields.website.value) return;
+    if (submit.disabled) return;
+    if (fields.website.value) return report('Unable to process this request. Please email us directly.',true);
     for (const field of form.querySelectorAll('input[required]')) {
       if (!field.value.trim()) {
         field.focus();
@@ -63,12 +76,14 @@ function initQuote(form) {
       }
     }
     const data = new FormData(form);
-    if (tbd.checked) data.set('needed','To be confirmed');
-    if (!endpoint) {
-      const body = Object.entries(labels).filter(([key])=>data.get(key))
-        .map(([key,label])=>label+': '+data.get(key)).join('\r\n');
-      document.getElementById('copy').value = body;
+    const body = Object.entries(labels).filter(([key])=>data.get(key))
+      .map(([key,label])=>label+': '+data.get(key)).join('\r\n');
+    const showSummary = (text=body) => {
+      document.getElementById('copy').value = text;
       draft.hidden = false;
+    };
+    if (!endpoint && !preview) {
+      showSummary();
       const url = 'mailto:hello@fluxeraenergy.ca?subject=Quote%20request%20-%20'+encodeURIComponent(data.get('equipment'))+'&body='+encodeURIComponent(body);
       if (url.length > 1900) return report('Please copy the details below into an email to hello@fluxeraenergy.ca. Attach your PDF before sending.');
       report('Nothing has been sent yet. Attach any PDF and send the draft from your email app, or copy the details below to hello@fluxeraenergy.ca.');
@@ -79,13 +94,23 @@ function initQuote(form) {
     if (file && (file.size > limit || !file.size || !/\.pdf$/i.test(file.name) || file.type !== 'application/pdf')) {
       return report('Choose a PDF up to 5 MB or remove the attachment.',true);
     }
-    if (!data.get('cf-turnstile-response')) return report('Complete the spam check first. If it does not load, email hello@fluxeraenergy.ca.',true);
+    if (preview) {
+      showSummary(body + (file?'\r\nPDF: '+file.name:''));
+      return report('Preview only. Nothing has been sent. Review your details below.');
+    }
+    if (!data.get('cf-turnstile-response')) {
+      showSummary();
+      report('Complete the spam check first. If it does not load, email hello@fluxeraenergy.ca and attach your PDF.',true);
+      awaitingVerification = true;
+      return;
+    }
+    draft.hidden = true;
     submit.disabled = true;
     report('Sending your request…');
     try {
       const response = await fetch(endpoint,{method:'POST',body:data,signal:AbortSignal.timeout(30000)});
       const result = await response.json();
-      if (response.ok && result.accepted === true && result.id) {
+      if (response.ok && result.accepted === true && typeof result.id === 'string' && result.id.trim() && !result.error) {
         form.reset();
         sync();
         report('Thank you. Our email service accepted your quote request for delivery to Fluxera.');
@@ -93,7 +118,8 @@ function initQuote(form) {
         report(result.error,true);
       } else throw new Error('Unconfirmed');
     } catch {
-      report('We couldn’t confirm delivery. Your details are still here. Try again or email hello@fluxeraenergy.ca.',true);
+      showSummary();
+      report('We couldn’t confirm delivery. Your details are still here. Try again or copy them into an email to hello@fluxeraenergy.ca and attach your PDF.',true);
     } finally {
       submit.disabled = false;
       window.turnstile?.reset();
@@ -102,6 +128,11 @@ function initQuote(form) {
   sync();
   form.hidden = false;
   if (endpoint) {
+    // Only clear a pending challenge warning. Preserve delivery errors and receipts.
+    window.fluxeraQuoteVerified = () => {
+      if (awaitingVerification) sync();
+    };
+    form.querySelector('.cf-turnstile').dataset.callback = 'fluxeraQuoteVerified';
     const script = document.createElement('script');
     script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
     script.onerror = () => report('Spam check unavailable. Please email hello@fluxeraenergy.ca.',true);
