@@ -17,7 +17,7 @@ const { Site, pages, domain } = await import('./site.jsx');
 await rm('dist', { recursive: true, force: true });
 await mkdir('dist/assets', { recursive: true });
 await copyFile('favicon.svg', 'dist/favicon.svg');
-for (const asset of ['hero.webp', 'hero-small.webp', 'charging.webp', 'building.webp', 'social.jpg', 'site.js']) {
+for (const asset of ['transformer.webp', 'transformer-mobile.webp', 'equipment.webp', 'switchgear.webp', 'switchgear-mobile.webp', 'breaker.webp', 'breaker-mobile.webp', 'vancouver.webp', 'share.jpg', 'inter.woff2', 'inter-license.txt', 'fields.js', 'site.js', 'canada.svg']) {
   await copyFile(asset, `dist/assets/${asset}`);
 }
 

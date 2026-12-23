@@ -4,10 +4,10 @@ import { extname, resolve, sep } from 'node:path';
 
 const root = resolve('dist');
 const port = Number(process.env.PORT || 4173);
-const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.xml': 'application/xml', '.txt': 'text/plain', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.jpg': 'image/jpeg' };
+const types = { '.woff2': 'font/woff2', '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.xml': 'application/xml', '.txt': 'text/plain', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.jpg': 'image/jpeg' };
 createServer(async (req, res) => {
   if (!['HEAD', 'GET'].includes(req.method)) {
-    res.writeHead(405, { Allow: 'GET, HEAD' }).end('Preview only. Netlify processes production enquiries.');
+    res.writeHead(405, { Allow: 'GET, HEAD' }).end('Preview only. Use a configured quote endpoint.');
     return;
   }
   try {

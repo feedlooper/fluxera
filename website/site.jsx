@@ -1,176 +1,183 @@
-import { domain, pages, nav, consultation, sectors, steps, faqs, capabilities } from './content.mjs';
+import { domain, pages, email, nav, benefits, equipment, faqs } from './content.mjs';
+import { types, labels } from './fields.js';
+import { SourcingDemo } from './sourcing.jsx';
 export { domain, pages };
 
-const enquiryEmail = 'hello@fluxeraenergy.ca';
-const enquiryLink = 'mailto:' + enquiryEmail + '?subject=Fluxera%20project%20enquiry';
-
-const symbols = {
-  arrow: 'M4 12h15m-6-6 6 6-6 6', external:'M6 18 18 6M8 6h10v10',
-  bolt:'m13 2-9 12h7l-1 8 10-12h-7l1-8Z', pin:'M20 10c0 5-8 10-8 10S4 15 4 10a8 8 0 1 1 16 0ZM12 10h.01',
-  plug:'M9 3v5m6-5v5M7 8h10v3a5 5 0 0 1-10 0V8Zm5 8v5',
-  building:'M3 21h18M5 21V4h10v17m0-12h4v12M8 8h.01M12 8h.01M8 12h.01M12 12h.01M8 16h.01M12 16h.01',
-  work:'M3 7h18v13H3zM8 7V4h8v3M3 12c6 2 12 2 18 0m-9 0v3',
-  fleet:'M3 16V6h12v10m0-7h4l3 4v3h-2m-5 0h1m-8 0h7m-12 0h1m4 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm12 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z',
-  discover:'M16 16l4 4M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z',
-  gauge:'M4 18a9 9 0 1 1 16 0H4Zm8-2 4-5M7 11h.01M12 8h.01',
-  plan:'M7 3h10l3 3v15H4V3h3Zm1 7h8m-8 4h8m-8 4h5',
-  support:'M3 14h4v5H4c-.6 0-1-.4-1-1v-5a9 9 0 0 1 18 0v5c0 .6-.4 1-1 1h-3v-5h4m-4 5c0 2-2 3-5 3',
-  check:'m5 12 4 4L19 6', menu:'M4 7h16M4 12h16M4 17h16', plus:'M12 5v14M5 12h14', chevron:'m6 9 6 6 6-6',
+const endpoint = process.env.QUOTE_ENDPOINT || '';
+const siteKey = process.env.TURNSTILE_SITE_KEY || '';
+if (Boolean(endpoint) !== Boolean(siteKey) || (endpoint && new URL(endpoint).protocol !== 'https:')) {
+  throw new Error('Set both an HTTPS QUOTE_ENDPOINT and the public TURNSTILE_SITE_KEY, or neither.');
+}
+const mail = subject => 'mailto:' + email + '?subject=' + encodeURIComponent(subject);
+const paths = {
+  arrow:'M3 12h17m-7-7 7 7-7 7', diagonal:'M5 19 19 5M6 5h13v13',
+  mail:'M2 5h20v14H2zM2 6l10 7 10-7', menu:'M2 6h20M2 12h20M2 18h20',
+  check:'M4 12l5 5L20 6', plus:'M4 12h16M12 4v16',
+  sources:'M9 2h6v5H9zM2 16h6v6H2zM16 16h6v6h-6zM12 7v4M5 16v-5h14v5',
+  clock:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 6v6l4 2',
+  compare:'M3 3h13v18H3zM19 6h2v15h-2M6.5 8h6m-6 4h6m-6 4h4',
+  pin:'M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Zm-5 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z',
+  maple:'M12 1 9.7 5.7 7.5 4.5 8.5 11 5 7.8 4.4 9.6 1 8.9 2.2 12.7 0.8 13.4 7.2 18.1 6.5 20.1 11.6 19.4 11.4 23 12.6 23 12.4 19.4 17.5 20.1 16.8 18.1 23.2 13.4 21.8 12.7 23 8.9 19.6 9.6 19 7.8 15.5 11 16.5 4.5 14.3 5.7Z'
 };
-
-function Icon({ name, size=22 }) {
-  return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round"><path d={symbols[name]}/></svg>;
+function Icon({name, size=20}) {
+  return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={size>25?1.5:1.8} strokeLinecap="round" strokeLinejoin="round"><path d={paths[name]}/></svg>;
 }
 function Brand() {
-  return <a className="brand" href="/" aria-label="Fluxera Energy home"><img src="/favicon.svg" width="36" height="36" alt="" /><span>Fluxera<small>ENERGY</small></span></a>;
+  return <a href="/" className="brand"><img src="/favicon.svg" width="48" height="48" alt=""/><span>Fluxera <small>ENERGY</small></span></a>;
 }
-function Button({ href=consultation, children, variant='primary' }) {
-  return <a className={'button button-' + variant} href={href}>{children}<Icon name="arrow" size={17}/></a>;
+function Button({href='/#quote',children='Request a quote',outline=false}) {
+  return <a className={'btn'+(outline?' outline-btn':'')} href={href}>{outline&&<Icon name="mail"/>}{children}{!outline&&<Icon name="arrow"/>}</a>;
 }
-function MenuLinks({ path }) {
-  return nav.map(([label, href]) => <a key={href} href={href} aria-current={path === href ? 'page' : undefined}>{label}</a>);
+function Links() {
+  return nav.map(([text,id])=><a key={id} href={'/#'+id}>{text}</a>);
 }
-function Header({ path }) {
-  return <><a className="skip" href="#main">Skip to content</a><header className="header">
-    <div className="shell header-inner"><Brand/><nav className="desktop-menu" aria-label="Main navigation"><MenuLinks path={path}/></nav>
-      <div className="desktop-cta"><Button>Discuss Your Project</Button></div>
-      <details className="mobile-menu"><summary><Icon name="menu"/> Menu</summary><nav aria-label="Main navigation"><MenuLinks path={path}/><Button>Discuss Your Project</Button></nav></details>
-    </div></header></>;
+function Header() {
+  return <><a className="skip" href="#main">Skip to content</a><header><div className="wrap flex items-center">
+    <Brand/><nav aria-label="Main" className="desktop"><Links/></nav><Button/>
+    <details className="mobile-menu"><summary aria-label="Menu"><Icon name="menu" size={24}/></summary><nav aria-label="Mobile"><Links/></nav></details>
+  </div></header></>;
 }
 function Footer() {
-  return <footer className="footer"><div className="shell">
-    <div className="footer-grid"><div><Brand/><p>EV charging and building electrification<br/> for Metro Vancouver and the Lower Mainland.</p></div><nav aria-label="Footer navigation"><MenuLinks/><a href="/privacy/">Privacy Policy</a></nav><div><Button>Discuss Your Project</Button></div></div>
-    <div className="footer-bottom"><span>© {new Date().getUTCFullYear()} Fluxera Energy</span><span><Icon name="pin" size={15}/> Vancouver, British Columbia</span></div>
+  return <footer id="contact"><div className="wrap">
+    <div className="foot"><Brand/><span>Based in Vancouver, serving projects across Canada</span><a href={'mailto:'+email}><Icon name="mail"/>{email}</a></div>
+    <div className="foot meta"><span>© {new Date().getUTCFullYear()} Fluxera Energy</span><a href="/#about">About us</a><a href="/privacy/">Privacy policy</a></div>
   </div></footer>;
 }
-function Eyebrow({ children }) { return <p className="eyebrow"><span/>{children}</p>; }
-function SectionTitle({ tag, title, children }) { return <div className="section-title"><Eyebrow>{tag}</Eyebrow><h2>{title}</h2>{children && <p>{children}</p>}</div>; }
-function Tiles({ data }) {
-  return <div className="tile-grid">{data.map(([icon, title, copy]) => <article className="tile" key={title}><span className="icon-tile"><Icon name={icon}/></span><h3>{title}</h3><p>{copy}</p></article>)}</div>;
+function Hero() {
+  return <>
+    <section className="hero">
+      {['transformer','switchgear','breaker'].map((file,index)=>
+        <picture key={file} hidden={index!==0} data-label={equipment[index][0]} data-product={types[index]}>
+          <source media="(max-width: 760px)" srcSet={'/assets/'+file+'-mobile.webp'}/>
+          <img src={'/assets/'+file+'.webp'} alt="" width="1881" height="836" loading={index?'lazy':'eager'} fetchPriority={index?'low':'high'}/>
+        </picture>)}
+      <div className="wrap">
+        <p className="tag"><Icon name="maple" size={21}/>Sourcing across Canada</p>
+        <h1>Get the electrical <br/>equipment your <br/><span>project needs.</span></h1>
+        <p className="intro">We help electrical contractors, EPCs and developers find transformers, switchgear and circuit breakers. Send us your specs and required delivery date.</p>
+        <div className="actions"><Button/><Button href={mail('Equipment specifications for a quote')} outline>Email your specs</Button></div>
+        <ul className="specs" aria-label="Equipment options">{['New','Surplus','Refurbished'].map(option=><li key={option}><Icon name="check"/>{option}</li>)}</ul>
+      </div>
+      <div className="gallery" role="group" aria-label="Browse equipment" hidden>
+        <button type="button" aria-label="Previous equipment"><Icon name="arrow"/></button>
+        <div aria-live="polite" aria-atomic="true">
+          <span className="count">01 / 03</span>
+          <a href="/#quote" data-type={types[0]}><span>{equipment[0][0]}</span><Icon name="diagonal" size={16}/></a>
+        </div>
+        <button type="button" aria-label="Next equipment"><Icon name="arrow"/></button>
+      </div>
+    </section>
+    <section className="wrap benefits" aria-label="Why Fluxera">{benefits.map(([icon,title,copy])=>
+      <div key={icon}><Icon name={icon} size={35}/><div><h2>{title}</h2><p>{copy}</p>{icon==='compare'&&<a className="sample-shortcut" href="/#process" hidden>See two sample offers <Icon name="diagonal" size={15}/></a>}</div></div>)}</section>
+  </>;
 }
-function Process() {
-  return <section className="section process"><div className="shell"><SectionTitle tag="Project delivery" title="From concept to commissioning.">Five steps give your team clear decisions and a single point of coordination.</SectionTitle>
-    <ol className="steps">{steps.map(([icon, title, copy], i) => <li key={title}><div className="step-top"><span className="icon-tile"><Icon name={icon}/></span><span className="step-no">0{i + 1}</span></div><h3>{title}</h3><p>{copy}</p></li>)}</ol>
+function Products() {
+  return <section id="products" className="band"><div className="wrap">
+    <h2>What we source</h2>
+    <div className="products">{equipment.map(([title,copy],i)=>
+      <a key={title} href="/#quote" data-type={types[i]}>
+        <div className="product-stage"><div className="product-image"><img width="1440" height="480" loading="lazy" alt="" src="/assets/equipment.webp" style={{transform:'translateX(-'+i*100/3+'%)'}}/></div></div>
+        <h3>{title}</h3><p>{copy}</p><span>Request a quote <Icon name="arrow" size={17}/></span>
+      </a>)}</div>
+    <p className="other">Looking for other electrical equipment? <a href="/#quote" data-type="Other">Send us your requirements <Icon name="diagonal" size={15}/></a></p>
   </div></section>;
 }
-function FAQs() {
-  return <section className="section"><div className="shell split faq"><SectionTitle tag="FAQ" title="Common questions">What property teams ask when they start planning EV charging.</SectionTitle>
-    <div>{faqs.map(([question, answer]) => <details key={question}><summary>{question}<Icon name="plus" size={19}/></summary><p>{answer}</p></details>)}</div>
+function Field({name,options,required,children,...props}) {
+  const args={name,id:name,required,...props};
+  return <div><label htmlFor={name}>{labels[name]}{required && ' *'}</label>
+    {options?<select {...args}>{options.map(item=><option key={item}>{item}</option>)}</select>:<input maxLength="140" {...args}/>}{children}</div>;
+}
+function Quote() {
+  return <section id="quote" className="band navy"><div className="wrap split">
+    <div><p className="tag">Project enquiries</p><h2>Request a quote</h2>
+      <p>Have a spec sheet or single-line diagram? Send it with your request and skip the technical fields.</p>
+      <a className="email" href={mail('Request for quotation')}><Icon name="mail"/>{email}</a></div>
+    <form id="rfq" method="post" encType="multipart/form-data" data-endpoint={endpoint} hidden>
+      <p className="fine">* Required fields</p>
+      <fieldset><legend>Project details</legend><div className="fields">
+        <Field name="equipment" options={types} required/>
+        <Field name="stage" options={['Not sure','Budgeting','Tendering','Awarded','Urgent replacement']}/>
+        <Field name="location" required placeholder="e.g. Halifax, NS"/>
+        <Field name="needed" type="date" required><label className="tbd"><input type="checkbox" id="tbd"/>To be confirmed</label></Field>
+        <Field name="quoteBy" type="date"/>
+        <Field name="quantity" type="number" min="1" max="99999" placeholder="Units"/>
+      </div></fieldset>
+      <details id="technical"><summary>Equipment details (optional)<Icon name="plus"/></summary>
+        <div className="fields">
+          <Field name="condition" options={['Not specified','New only','New or surplus','New or refurbished','New, surplus or refurbished']}/>
+          <Field name="lead" placeholder="e.g. 24 weeks"/>
+          <Field name="transformerType" list="transformer-types" placeholder="Select or describe">
+            <datalist id="transformer-types">{['Pad-mounted','Dry-type','Other distribution transformer'].map(type=><option key={type} value={type}/>)}</datalist>
+          </Field>
+          <Field name="phase" options={['Not specified','Single-phase','Three-phase']}/>
+          <Field name="kva" inputMode="decimal" placeholder="e.g. 1,500"/>
+          <Field name="primary" placeholder="e.g. 25 kV"/>
+          <Field name="secondary" placeholder="e.g. 600Y/347 V"/>
+          <Field name="voltage"/><Field name="current"/><Field name="model"/>
+        </div>
+      </details>
+      <div><label htmlFor="notes">Notes</label><textarea id="notes" name="notes" rows="3" maxLength="2000" placeholder="Project requirements or special instructions"></textarea></div>
+      {endpoint?<div><label htmlFor="spec">Spec sheet or drawing (PDF, up to 5 MB)</label><input id="spec" name="spec" type="file" accept="application/pdf,.pdf"/></div>:
+      <p className="fine notice">This form prepares an email draft. Attach your PDF in your email app and press Send there to complete your request.</p>}
+      <fieldset><legend>Contact details</legend><div className="fields">
+        <Field name="name" required autoComplete="name"/><Field name="company" required autoComplete="organization"/>
+        <Field name="email" required type="email" autoComplete="email"/><Field name="phone" type="tel" autoComplete="tel"/>
+      </div></fieldset>
+      <p className="fine">We may share relevant specifications with suppliers to obtain pricing. Please remove confidential details you can’t share. <a href="/privacy/" target="_blank" rel="noopener">Privacy policy</a></p>
+      <div hidden><label>Leave blank<input name="website" tabIndex="-1" autoComplete="off"/></label></div>
+      {endpoint&&<div className="cf-turnstile" data-sitekey={siteKey} data-action="quote" data-size="compact"/>}
+      <button className="btn" type="submit">{endpoint?'Send request':'Open email draft'}<Icon name="arrow"/></button>
+      <div role="status" tabIndex="-1" id="status"></div>
+      <div hidden id="draft"><label htmlFor="copy">Copy your request if your email app didn’t open</label><textarea id="copy" rows="6" readOnly/></div>
+    </form>
+    <noscript>Email your name, company, site location, required date and specifications to <a href={'mailto:'+email}>{email}</a>.</noscript>
   </div></section>;
-}
-function Enquiry() {
-  return <div className="form-panel"><h2>Tell us about your project</h2>
-    <p>Include your property location, the service you’re interested in and your timeline. For EV charging, let us know roughly how many parking spaces you want to serve.</p>
-    <p><Button href={enquiryLink}>Email Fluxera</Button></p>
-    <p className="form-small"><a href={enquiryLink}>{enquiryEmail}</a> · <a href="/privacy/">Privacy Policy</a></p>
-  </div>;
-}
-
-function ContactSection({ page=false }) {
-  const Heading = page ? 'h1' : 'h2';
-  return <section id="enquiry" className="section contact-band"><div className="shell split contact-layout"><div className="contact-intro"><Eyebrow>Project enquiries</Eyebrow><Heading>Discuss your project.</Heading><p>Whether you’re responding to your first resident request or planning a larger rollout, tell us where you are today. We’ll talk through your options and the next step.</p>
-    <div className="contact-note"><Icon name="check"/><span><strong>Free initial consultation.</strong> Site visits, detailed assessments and engineering work are scoped separately.</span></div>
-    <div className="contact-note"><Icon name="pin"/><span>Serving Metro Vancouver and the Lower Mainland, BC.</span></div>
-  </div><Enquiry/></div></section>;
 }
 function Home() {
-  return <>
-    <section className="hero"><div className="shell hero-layout">
-      <div className="hero-content"><Eyebrow>Building electrification · Metro Vancouver</Eyebrow><h1>Electrification.<br/><em>Simplified.</em></h1>
-        <p className="hero-description">Turnkey EV charging for strata, commercial properties and fleets. We coordinate everything from the first site review to equipment, installation and handover.</p>
-        <div className="actions"><Button>Discuss Your Project</Button><Button variant="link" href="#solutions">Explore Our Solutions</Button></div>
+  return <><Hero/><SourcingDemo/><Products/><Quote/>
+    <section id="about" className="band wrap about">
+      <img width="1200" height="800" loading="lazy" src="/assets/vancouver.webp" alt="Illustration of Vancouver’s waterfront, mountains and power lines"/>
+      <div>
+        <p className="tag"><Icon name="pin" size={18}/>Vancouver, Canada</p>
+        <h2>About Fluxera</h2>
+        <p>One late transformer can push back an entire project. Based in Vancouver, Fluxera Energy helps teams across Canada find alternatives when their usual suppliers can’t meet the schedule.</p>
+        <p>Our founder is a Professional Engineer with experience in infrastructure delivery, procurement and contractor management.</p>
+        <p>Tell us what’s holding up your project. We’ll ask suppliers what they can deliver, when it can reach your site and where an offer differs from your spec.</p>
+        <a className="email" href={mail('Talk to Fluxera Energy')}>Talk to us <Icon name="diagonal" size={17}/></a>
       </div>
-      <figure className="hero-visual">
-        <img className="hero-image" src="/assets/hero.webp" srcSet="/assets/hero-small.webp 768w, /assets/hero.webp 1536w" sizes="(max-width: 700px) 92vw, (max-width: 1350px) 48vw, 680px" width="1536" height="1024" alt="" fetchPriority="high"/>
-        <figcaption><span>Commercial & multifamily charging</span><span>Illustration</span></figcaption>
-      </figure>
+    </section>
+    <section id="manufacturers" className="mist band"><div className="wrap split">
+      <div><p className="tag">For manufacturers</p><h2>Reach buyers across Canada</h2></div>
+      <div><p>Looking for a Canadian sales channel for transformers, switchgear or circuit breakers? Send us your catalogue, Canadian certification details, manufacturing capabilities and current lead times.</p>
+      <Button href={mail('Manufacturer representation in Canada')}>Discuss representation</Button></div>
     </div></section>
-    <section className="section services" id="solutions"><div className="shell">
-      <SectionTitle tag="Our solutions" title="Start with what your building needs."/>
-      <div className="offer-grid">
-        <article className="offer offer-primary"><div>
-          <Eyebrow>Turnkey project delivery</Eyebrow><h3>Fluxera EV</h3><p>Get charging off the agenda and into the ground. We coordinate feasibility, charger selection, licensed installers, incentives and ongoing support.</p>
-          <Button href="/ev-charging/" variant="outline">Explore EV Charging</Button>
-        </div><img src="/assets/charging.webp" width="990" height="742" alt="" loading="lazy"/></article>
-        <div className="offer-secondary">
-          <article className="offer offer-line"><Eyebrow>Electrical capacity planning</Eyebrow><h3>Fluxera Capacity</h3><p>Before adding chargers, heat pumps or equipment, find out what your electrical service can support and when an upgrade is needed.</p><Button variant="link" href="/building-electrification/#capacity">Explore Capacity</Button></article>
-          <article className="offer offer-line"><Eyebrow>Building energy performance</Eyebrow><h3>Fluxera Optimize</h3><p>Explore what’s driving peak demand and where monitoring or changes to how you run equipment could help.</p><Button variant="link" href="/building-electrification/#optimize">Explore Optimize</Button></article>
-        </div>
-      </div>
-    </div></section>
-    <section className="section soft"><div className="shell"><SectionTitle tag="Who we serve" title="Charging that fits your property.">For strata councils, property managers, owners and operators across Metro Vancouver and the Lower Mainland.</SectionTitle><Tiles data={sectors}/></div></section>
-    <section className="section"><div className="shell split challenge"><SectionTitle tag="Why Fluxera" title="One point of coordination.">We bring engineering-led project management to charger selection, procurement and coordination with qualified installers.</SectionTitle>
-      <div className="outcome-list"><article><Icon name="gauge"/><div><h3>Work with the capacity you have</h3><p>Find out what your building can support and whether load management or a phased rollout makes sense.</p></div></article><article><Icon name="plan"/><div><h3>Understand the cost before you commit</h3><p>Compare hardware, installation, network fees and ongoing costs with a scope your stakeholders can review.</p></div></article><article><Icon name="plug"/><div><h3>Plan for demand to grow</h3><p>Start with the stalls you need now and account for future users when choosing equipment and a charging network.</p></div></article></div>
-    </div></section>
-    <Process/><FAQs/><ContactSection/>
-  </>;
-}
-function PageHero({ tag, title, children, image, cta, href }) {
-  return <section className={'inner-hero' + (image ? ' with-photo' : '')}><div className="shell">
-    <div className="inner-copy"><Eyebrow>{tag}</Eyebrow><h1>{title}</h1><p>{children}</p>{cta && <Button href={href}>{cta}</Button>}</div>
-    {image && <img className="inner-photo" src={'/assets/' + image} width="990" height="700" alt="" fetchPriority="high"/>}
-  </div></section>;
-}
-function CtaBand({ title='Ready to talk through your project?', children='Tell us about the property and what you want to achieve. We’ll help you identify the first step.' }) {
-  return <section className="section cta-band"><div className="shell"><div><h2>{title}</h2><p>{children}</p></div><Button>Request a Free Initial Consultation</Button></div></section>;
-}
-function EV() {
-  return <><PageHero tag="Fluxera EV" title="Turnkey EV charging for your property." image="charging.webp" cta="Request a Free Initial Consultation">Coordinate EV charging installation in Vancouver and the Lower Mainland, from the first feasibility discussion through equipment procurement, installation and ongoing support.</PageHero>
-    <section className="section"><div className="shell"><SectionTitle tag="Property types" title="Plan around the people who plug in.">We help you match the infrastructure and operating model to how your parking is used.</SectionTitle><Tiles data={sectors}/></div></section>
-    <section className="section soft"><div className="shell"><SectionTitle tag="What we coordinate" title="A plan you can budget and build.">Each scope is tailored to your site, approvals and expected demand.</SectionTitle><Tiles data={[
-      ['discover','Feasibility and EV-ready planning','Identify charging needs, site constraints and approval steps. Coordinate EV-ready planning and electrical capacity assessments through qualified professionals.'],
-      ['gauge','Capacity and load management','Compare managed charging, phased installations and potential service upgrades with the technical team.'],
-      ['plug','Charger selection and procurement','Compare equipment and network options for reliability, warranties, ongoing costs and compatibility with future phases.'],
-      ['plan','Budget and incentives','Identify the costs of equipment, trenching or conduit, installation and software. Review potentially applicable incentives and filing deadlines.'],
-      ['work','Installation coordination','Coordinate procurement, licensed contractors, installation sequencing and handover around property operations.'],
-      ['support','Network, billing and support','Select access, payment and reporting options. Coordinate support and maintenance, and plan for additional stalls as use grows.'],
-    ]}/></div></section>
-    <Process/><FAQs/><CtaBand/>
-  </>;
-}
-function Building() {
-  return <><PageHero tag="Building Electrification" title="Plan around the power you have." image="building.webp" cta="Discuss Your Building">Fluxera Capacity and Fluxera Optimize are available for project-specific consultation. We can help you identify which questions to answer first and what qualified technical support your project would need.</PageHero>
-    <section className="section" id="capacity"><div className="shell split"><SectionTitle tag="Fluxera Capacity" title="Will your electrical service support the next upgrade?">For property teams planning new loads such as chargers, heat pumps or equipment.</SectionTitle><div className="feature-box"><h3>What we can help you scope</h3><p>Identify the equipment you want to add, the information needed for a capacity assessment and the decisions that depend on it. Compare load management, phasing or a service upgrade with qualified professionals.</p><Button href={consultation} variant="link">Discuss Electrical Capacity</Button></div></div></section>
-    <section className="section soft" id="optimize"><div className="shell split"><SectionTitle tag="Fluxera Optimize" title="Find out what’s driving your peaks.">For property teams that want to understand energy use and operating costs before investing in equipment or controls.</SectionTitle><div className="feature-box"><h3>What we can help you scope</h3><p>Explore utility data, monitoring needs and where scheduling or controls may help manage coincident loads. We’ll discuss what you can learn from existing information and where dedicated monitoring or an authorized professional would be useful.</p><Button href={consultation} variant="link">Discuss Energy Performance</Button></div></div></section>
-    <section className="section"><div className="shell"><SectionTitle tag="Future projects" title="Plan upgrades in the right order.">These emerging options can inform a building roadmap. We discuss studies, vendors and qualified professionals before agreeing on a delivery scope.</SectionTitle><Tiles data={capabilities.filter(([icon]) => ['support','plug','bolt','work'].includes(icon))}/></div></section>
-    <CtaBand title="What does your building need next?"/>
-  </>;
-}
-function About() {
-  return <><PageHero tag="About Fluxera Energy" title="Infrastructure experience. Practical electrification." cta="Discuss Your Project">Fluxera Energy is a Vancouver-based electrification company helping property owners turn a charging need into a plan they can implement.</PageHero>
-    <section className="section"><div className="shell split"><SectionTitle tag="Our mission" title="Simplify the transition to cleaner infrastructure.">We help owners make commercially sound decisions about equipment, qualified technical work and the long-term operation of their buildings.</SectionTitle><div className="feature-box"><h3>Founded by a Professional Engineer</h3><p>Fluxera’s founder is a P.Eng. whose prior infrastructure roles included capital project delivery, engineering and construction coordination, procurement and contractor management, and oversight of risk, schedule and cost.</p><p>That experience informs how Fluxera coordinates projects. Regulated design and technical work are performed by appropriately qualified and authorized professionals. Licensed electrical contractors perform installation.</p></div></div></section>
-    <Process/><CtaBand/>
+    <section className="band wrap split faq"><h2>Common questions</h2><div>{faqs.map(([q,a])=>
+      <details key={q}><summary>{q}<Icon name="plus"/></summary><p>{a}</p></details>)}</div></section>
   </>;
 }
 function Privacy() {
-  return <section className="section"><article className="shell legal"><Eyebrow>Fluxera Energy</Eyebrow><h1>Privacy Policy</h1>
-    <h2>What we collect and why</h2><p>When you email us, Fluxera Energy receives your email address and any contact or project information you choose to share. We use it to respond, assess the project fit, coordinate next steps you ask us to take and keep a record of our communications. Please avoid including sensitive personal details in your email.</p>
-    <h2>Service providers and project partners</h2><p>Our web host and email provider help operate the site and process emails. These services may process data outside Canada, where local laws may apply. We share project information with equipment suppliers or technical and installation professionals as needed to follow up on your request and seek consent where required. We may also disclose information where required or permitted by law.</p>
-    <h2>Retention and safeguards</h2><p>We limit access to people who need the information and use safeguards appropriate to its sensitivity. We retain enquiry information as long as needed for the stated purposes, to resolve issues or to meet legal obligations, and then securely delete or anonymize it.</p>
-    <h2>Access, correction and privacy questions</h2><p>To reach Fluxera’s privacy lead, request access or a correction, withdraw consent subject to applicable limits, or raise a privacy concern, email <a href={'mailto:' + enquiryEmail}>{enquiryEmail}</a> and indicate that your message is a privacy request. We may need to verify your identity. You can also contact the <a href="https://www.oipc.bc.ca/">Office of the Information and Privacy Commissioner for British Columbia</a>.</p>
-  </article></section>;
+  return <article className="wrap band policy"><h1>Privacy policy</h1>
+    <h2>What we collect</h2><p>When you contact Fluxera Energy, we receive the contact and company details, project location, dates, equipment specifications, notes and files you choose to send. An email draft stays with you until you send it.</p>
+    <h2>How we use your information</h2><p>We use it to respond, check availability, obtain quotes and follow up on your enquiry. We may share relevant project details and specifications with prospective suppliers for this purpose. Only send files you have permission to share.</p>
+    <h2>Service providers</h2><p>Our hosting and email providers may process technical data such as IP addresses or handle messages outside Canada, where local laws apply. {endpoint&&'Online submissions use Cloudflare for form processing and spam protection and Resend for email delivery, including attachments.'}</p>
+    <h2>Retention and contact</h2><p>We keep enquiry records as needed to handle the request, maintain business records and meet legal obligations. For access, correction, deletion or questions about your information, contact <a href={'mailto:'+email}>{email}</a>.</p>
+    <a href="/#quote">Return to the quote form</a></article>;
 }
-
-const body = { home:Home, ev:EV, building:Building, about:About, contact:() => <ContactSection page/>, privacy:Privacy, missing:() => <PageHero tag="Page not found" title="We couldn’t find that page." cta="Return to homepage" href="/">Explore Fluxera’s EV charging and electrification solutions from the homepage.</PageHero> };
-
-function schema(page) {
-  const areas = [{ '@type':'City', name:'Vancouver' },{ '@type':'Place', name:'Metro Vancouver' },{ '@type':'Place', name:'Lower Mainland, British Columbia' }];
-  const org = { '@type':'Organization','@id':domain+'/#organization', name:'Fluxera Energy', url:domain, logo:domain+'/favicon.svg', areaServed:areas };
-  const graph = [org];
-  if (page.id === 'ev') graph.push({ '@type':'Service', name:'EV charging infrastructure coordination', serviceType:'Commercial and multifamily EV charging', provider:{ '@id':org['@id'] }, url:domain+page.path, areaServed:areas });
-  if (page.id === 'home') graph.push({ '@type':'WebSite', name:'Fluxera Energy', url:domain+'/', publisher:{ '@id':org['@id'] } });
-  return JSON.stringify({ '@context':'https://schema.org', '@graph':graph });
-}
-
-export function Site({ page }) {
-  const Body = body[page.id];
-  const canonical = domain + page.path;
-  const social = domain + '/assets/social.jpg';
-  return <html lang="en-CA"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>{page.title}</title><meta name="description" content={page.description}/>
-    {page.noindex ? <meta name="robots" content="noindex"/> : <link rel="canonical" href={canonical}/>}
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg"/><link rel="stylesheet" href="/assets/site.css"/>
-    <meta property="og:type" content="website"/><meta property="og:locale" content="en_CA"/><meta property="og:site_name" content="Fluxera Energy"/><meta property="og:title" content={page.title}/><meta property="og:description" content={page.description}/><meta property="og:url" content={canonical}/><meta property="og:image" content={social}/><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/><meta property="og:image:alt" content="Illustration of EV charging stations at a commercial property at dusk"/>
-    <meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content={page.title}/><meta name="twitter:description" content={page.description}/><meta name="twitter:image" content={social}/>
-    {!page.noindex && <script type="application/ld+json" dangerouslySetInnerHTML={{__html:schema(page)}}/>}<script src="/assets/site.js" defer/>
-  </head><body><Header path={page.path}/><main id="main" tabIndex="-1"><Body/></main><Footer/></body></html>;
+export function Site({page}) {
+  const home=page.path==='/';
+  return <html lang="en-CA"><head>
+    <meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>{page.title}</title><meta name="description" content={page.description}/>
+    {page.noindex?<meta name="robots" content="noindex"/>:<link rel="canonical" href={domain+page.path}/>}
+    {page.redirect&&<meta httpEquiv="refresh" content={'0;url='+page.redirect}/>}
+    <meta property="og:type" content="website"/><meta property="og:url" content={domain+page.path}/>
+    <meta property="og:title" content={page.title}/><meta property="og:description" content={page.description}/>
+    <meta property="og:image" content={domain+'/assets/share.jpg'}/><meta property="og:image:alt" content="Fluxera Energy sources transformers, switchgear and circuit breakers for projects across Canada"/>
+    <meta name="twitter:card" content="summary_large_image"/><link rel="icon" href="/favicon.svg"/>
+    <link rel="preload" as="font" href="/assets/inter.woff2" type="font/woff2" crossOrigin="anonymous"/>
+    <link rel="stylesheet" href="/assets/site.css"/><script type="module" src="/assets/site.js"/>
+  </head><body>{page.redirect?<a href={page.redirect}>Continue to Fluxera Energy</a>:<>
+    <Header/><main id="main">{home?<Home/>:page.path==='/privacy/'?<Privacy/>:
+      <div className="wrap band policy"><h1>Page not found</h1><a href="/">Return to Fluxera Energy</a></div>}</main><Footer/></>}
+  </body></html>;
 }

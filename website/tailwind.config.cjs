@@ -1,1 +1,1 @@
-module.exports = { content: ['./site.jsx', './content.mjs', './site.js'] };
+module.exports = { content: ['./site.jsx', './sourcing.jsx', './content.mjs', './site.js'] };
