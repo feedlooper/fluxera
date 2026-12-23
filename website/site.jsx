@@ -7,6 +7,7 @@ export { domain, pages };
 // Both private credentials live in the separate Cloudflare Worker.
 const release = process.env.GITHUB_REPOSITORY === 'feedlooper/fluxera'
   && process.env.GITHUB_REF === 'refs/heads/main' && process.env.GITHUB_ACTIONS === 'true';
+const assetVersion = release && process.env.GITHUB_SHA ? '?v='+process.env.GITHUB_SHA.slice(0,12) : '';
 const endpoint = process.env.QUOTE_ENDPOINT || (release ? 'https://fluxera-quotes.adbhutmangal.workers.dev/' : '');
 const siteKey = process.env.TURNSTILE_SITE_KEY || (release ? '0x4AAAAAAG-YlcQ8MIu5cOg9' : '');
 const preview = process.env.QUOTE_PREVIEW === '1';
@@ -212,7 +213,7 @@ export function Site({page}) {
     <meta property="og:image" content={domain+'/assets/share.jpg'}/><meta property="og:image:alt" content="Fluxera Energy sources transformers, switchgear and circuit breakers for projects across Canada"/>
     <meta name="twitter:card" content="summary_large_image"/><link rel="icon" href="/favicon.svg"/>
     <link rel="preload" as="font" href="/assets/inter.woff2" type="font/woff2" crossOrigin="anonymous"/>
-    <link rel="stylesheet" href="/assets/site.css"/><script type="module" src="/assets/site.js"/>
+    <link rel="stylesheet" href={'/assets/site.css'+assetVersion}/><script type="module" src={'/assets/site.js'+assetVersion}/>
   </head><body>{page.redirect?<a href={page.redirect}>Continue to Fluxera Energy</a>:<>
     <Header/><main id="main">{home?<Home/>:page.path==='/privacy/'?<Privacy/>:
       <div className="wrap band policy"><h1>Page not found</h1><a href="/">Return to Fluxera Energy</a></div>}</main><Footer/></>}
