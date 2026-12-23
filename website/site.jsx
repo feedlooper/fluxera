@@ -1,4 +1,4 @@
-import { domain, pages, email, founder, nav, benefits, equipment, faqs } from './content.mjs';
+import { domain, pages, email, founders, nav, benefits, equipment, faqs } from './content.mjs';
 import { types, labels } from './fields.js';
 import { SourcingDemo } from './sourcing.jsx';
 export { domain, pages };
@@ -47,11 +47,12 @@ function Header() {
   </div></header></>;
 }
 function FounderContact({showEmail=false}) {
-  if (!founder.name && !founder.phone && !founder.linkedIn) return null;
   return <div className="founder-contact">
-    {founder.name && <strong>{founder.name} <small>Founder</small></strong>}
-    {founder.phone && <a href={'tel:'+founder.phone.replace(/[^+0-9]/g,'')}><Icon name="phone" size={17}/>{founder.phone}</a>}
-    {founder.linkedIn && <a href={founder.linkedIn} target="_blank" rel="noopener noreferrer" aria-label="Adbhut Mangal on LinkedIn">LinkedIn<Icon name="diagonal" size={16}/></a>}
+    {founders.map(person=><div className="founder" key={person.name}>
+      <strong>{person.name}, {person.credentials} <small>{person.role}</small></strong>
+      {person.phone && <a href={'tel:'+person.phone.replace(/[^+0-9]/g,'')}><Icon name="phone" size={17}/>{person.phone}</a>}
+      {person.linkedIn && <a href={person.linkedIn} target="_blank" rel="noopener noreferrer" aria-label={person.name+' on LinkedIn'}>LinkedIn<Icon name="diagonal" size={16}/></a>}
+    </div>)}
     {showEmail && <a href={mail('Talk to Fluxera Energy')}><Icon name="mail" size={17}/>Email us</a>}
   </div>;
 }
@@ -154,7 +155,7 @@ function Quote() {
       </div></fieldset>
       <p className="fine">We may share relevant specifications with suppliers to obtain pricing. Please remove confidential details you can’t share. <a href="/privacy/" target="_blank" rel="noopener">Privacy policy</a></p>
       <div hidden><label>Leave blank<input name="website" tabIndex="-1" autoComplete="off"/></label></div>
-      {endpoint&&<div className="cf-turnstile" data-sitekey={siteKey} data-action="quote" data-size="compact"/>}
+      {endpoint&&<div className="cf-turnstile" data-sitekey={siteKey} data-action="quote" data-size="flexible"/>}
       <button className="btn" type="submit">{preview?'Preview request':endpoint?'Send request':'Open email draft'}<Icon name="arrow"/></button>
       <div role="status" tabIndex="-1" id="status"></div>
       <div hidden id="draft"><label htmlFor="copy">{preview?'Your request preview':'Copy your request to email it manually'}</label><textarea id="copy" rows="7" readOnly/></div>
@@ -172,7 +173,7 @@ function Home() {
         <h2>About Fluxera</h2>
         <p>One late transformer can push back an entire project. Fluxera Energy helps contractors, EPCs and developers across Canada find alternatives when their usual suppliers can’t meet the schedule.</p>
         <p>We ask suppliers what they can deliver, when it can reach your site and where an offer differs from your specs.</p>
-        <p>Our founder is a Professional Engineer with experience in infrastructure delivery, procurement and contractor management.</p>
+        <p>Adbhut Mangal is a Professional Engineer with experience in infrastructure delivery, procurement and contractor management.</p>
         <FounderContact showEmail/>
       </div>
     </section>

@@ -1,11 +1,11 @@
 export const domain = 'https://fluxeraenergy.ca';
 export const email = 'hello@fluxeraenergy.ca';
 // Only include details approved for public display.
-export const founder = {
-  name:'Adbhut Mangal, P.Eng., PMP',
-  phone:'',
-  linkedIn:'https://www.linkedin.com/in/adbhutmangal/'
-};
+export const founders = [
+  {name:'Adbhut Mangal', credentials:'P.Eng., PMP', role:'Founder',
+    linkedIn:'https://www.linkedin.com/in/adbhutmangal/'},
+  {name:'Krit Unmole', credentials:'EIT, CAPM', role:'Co-founder'}
+];
 export const pages = [
   { path:'/', title:'Transformer Sourcing in Canada | Fluxera Energy', description:'Request a transformer quote for a project anywhere in Canada. Compare delivered costs and lead times. We also source switchgear and circuit breakers.' },
   { path:'/privacy/', title:'Privacy Policy | Fluxera Energy', description:'How Fluxera handles contact details, project specifications and supplier enquiries.' },

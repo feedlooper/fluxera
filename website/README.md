@@ -17,7 +17,7 @@ Open http://127.0.0.1:4173. With no configuration the form opens the visitor’s
 
 To review the new form offline, run `QUOTE_PREVIEW=1 npm run build`, then `npm run preview`. The button shows a local summary, including the file name. No enquiry or file is sent. The preview policy describes the planned online flow. Rebuild normally after review. Preview mode is disabled in GitHub Actions and cannot be combined with a production endpoint.
 
-Set approved public contact details in the `founder` object in `content.mjs`. An empty value omits that detail from About and the footer. Use a phone number with a country code and a full LinkedIn profile URL.
+Set approved names, credentials and roles in the `founders` list in `content.mjs`. About and the footer share this list. Phone and LinkedIn fields are optional.
 
 ## Launch checklist
 
