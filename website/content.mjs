@@ -2,7 +2,7 @@ export const domain = 'https://fluxeraenergy.ca';
 export const email = 'hello@fluxeraenergy.ca';
 // Only include details approved for public display.
 export const founders = [
-  {name:'Adbhut Mangal', credentials:'P.Eng., PMP', role:'Founder',
+  {name:'Adbhut Mangal', credentials:'P.Eng., PMP', role:'Co-founder',
     linkedIn:'https://www.linkedin.com/in/adbhutmangal/'},
   {name:'Krit Unmole', credentials:'EIT, CAPM', role:'Co-founder'}
 ];
